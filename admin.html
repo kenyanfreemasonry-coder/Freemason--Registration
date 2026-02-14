@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freemason Lodge Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* Dashboard-specific styles */
+body {padding-top:60px;}
+header {background:#000;text-align:center;padding:15px 10px;border-bottom:3px solid gold;box-shadow:0 0 20px rgba(218,165,32,0.6);}
+header h1 {color:gold; font-size:22px; letter-spacing:2px; margin-top:5px; text-shadow:0 0 5px #ffd700,0 0 10px #ffd700,0 0 15px #ffdd55;}
+.container {max-width:1200px;margin:20px auto;background:#111;padding:20px;border-radius:15px;box-shadow:0 0 20px rgba(218,165,32,0.3);}
+h2 {text-align:center;color:gold;font-size:22px;margin-bottom:20px;}
+table {width:100%;border-collapse:collapse;margin-top:10px;}
+th, td {padding:10px;border:1px solid gold;text-align:left;color:#fff;font-size:14px;}
+th {background:#222;}
+tr:nth-child(even) {background:#1a1a1a;}
+tr:hover {background:#333;}
+input[type="text"] {width:300px;padding:6px;margin-bottom:15px;border-radius:6px;border:1.5px solid gold;background:#1a1a1a;color:#fff;font-size:13px;}
+a {color:#ffd700;text-decoration:none;}
+a:hover {text-decoration:underline;}
+</style>
+</head>
+<body>
+<header>
+  <h1>FREEMASON LODGE ADMIN DASHBOARD</h1>
+</header>
+
+<div class="container">
+  <h2>Registered Members</h2>
+  <input type="text" id="searchInput" placeholder="Search by First or Last Name">
+  <table id="regTable">
+    <thead>
+      <tr>
+        <th>First Name</th>
+        <th>Last Name</th>
+        <th>Age</th>
+        <th>Gender</th>
+        <th>County</th>
+        <th>Sub-County</th>
+        <th>Occupation</th>
+        <th>Front ID</th>
+        <th>Back ID</th>
+        <th>Payment Proof</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Populated dynamically -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+async function loadRegistrations() {
+  try {
+    const res = await fetch('/registrations'); // Backend endpoint returning JSON array
+    const data = await res.json();
+    const tbody = document.querySelector('#regTable tbody');
+    tbody.innerHTML = '';
+    data.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.firstName}</td>
+        <td>${r.lastName}</td>
+        <td>${r.age}</td>
+        <td>${r.gender}</td>
+        <td>${r.county}</td>
+        <td>${r.subcounty}</td>
+        <td>${r.occupation}</td>
+        <td><a href="${r.frontID}" target="_blank">View</a></td>
+        <td><a href="${r.backID}" target="_blank">View</a></td>
+        <td><a href="${r.paymentProof}" target="_blank">View</a></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error(err);
+    alert('Failed to load registrations');
+  }
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  const filter = this.value.toLowerCase();
+  document.querySelectorAll('#regTable tbody tr').forEach(row => {
+    const first = row.cells[0].textContent.toLowerCase();
+    const last = row.cells[1].textContent.toLowerCase();
+    row.style.display = (first.includes(filter) || last.includes(filter)) ? '' : 'none';
+  });
+});
+
+// Load registrations on page load
+loadRegistrations();
+</script>
+</body>
+</html>
